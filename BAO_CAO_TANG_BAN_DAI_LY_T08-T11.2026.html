@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Báo Cáo Tặng Bàn Đại Lý (T08 - T11/2026)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --ovani: #2563eb;
+      --ovani-bg: #dbeafe;
+      --woodi: #0d9488;
+      --woodi-bg: #ccfbf1;
+      --tinh: #d97706;
+      --tinh-bg: #fef3c7;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 18px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .header {
+      padding: 22px 24px;
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #ffffff;
+      border: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .badge-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .header p {
+      margin: 0;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+    .btn-print {
+      background: #ffffff;
+      color: var(--primary);
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+    .btn-print:hover { background: #f8fafc; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .kpi { padding: 16px 18px; }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-val { margin-top: 6px; display: flex; align-items: baseline; gap: 6px; }
+    .kpi-num { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .kpi-unit { font-size: 13px; color: var(--muted); font-weight: 500; }
+    .kpi-sub { margin-top: 6px; font-size: 12px; color: var(--muted); }
+
+    /* Charts */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .chart-card { padding: 18px 20px; }
+    .chart-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .chart-title { margin: 0; font-size: 15px; font-weight: 700; }
+    .chart-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .legend { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    canvas { width: 100%; height: 225px; display: block; }
+
+    /* Main Table Section */
+    .section-head {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .section-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .section-top h2 { margin: 0; font-size: 16px; font-weight: 700; }
+    .section-top p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .search-box {
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      width: 250px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--ovani); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filters select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    thead th {
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tbody tr:hover { background: #f8fafc; }
+    tfoot td {
+      background: #eff6ff;
+      font-weight: 700;
+      border-top: 2px solid #bfdbfe;
+      border-bottom: none;
+    }
+    .tc { text-align: center; }
+    .tr { text-align: right; }
+    .num { font-variant-numeric: tabular-nums; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill-a { background: var(--ovani-bg); color: var(--ovani); }
+    .pill-b { background: var(--woodi-bg); color: var(--woodi); }
+    .pill-hcm { background: #e2e8f0; color: #334155; }
+    .pill-tinh { background: var(--tinh-bg); color: var(--tinh); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
+    .tbl-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    /* Policy Cards */
+    .policy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .policy-card { padding: 18px 20px; }
+    .policy-card h3 { margin: 0 0 12px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+
+    /* Audit Section */
+    .audit-card { padding: 18px 20px; }
+    .audit-card h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+    .audit-card .subtitle { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+
+    footer { text-align: center; font-size: 12px; color: var(--muted); padding-top: 4px; }
+
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .chart-grid, .policy-grid { grid-template-columns: 1fr; }
+      .search-box { width: 100%; }
+    }
+    @media print {
+      body { background: #ffffff; }
+      .no-print { display: none !important; }
+      .card { box-shadow: none; break-inside: avoid; }
+      .header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="card header">
+      <div>
+        <div class="badge-top">
+          <span>Báo cáo Sales Admin</span>
+          <span>•</span>
+          <span>Tháng 08 – Tháng 11/2026</span>
+        </div>
+        <h1>BÁO CÁO DANH SÁCH TẶNG BÀN ĐẠI LÝ (CHƯA GIAO)</h1>
+        <p>Áp dụng đúng chính sách khu vực <strong>TP.HCM</strong> &amp; <strong>Miền Nam (Tỉnh)</strong> • Nguồn: <code>TONG_HOP_DAI_LY_T08-T11.2026.xlsx</code> &amp; <code>NHÓM A + B</code></p>
+      </div>
+      <button class="btn-print no-print" onclick="window.print()">In báo cáo / Lưu PDF</button>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="card kpi">
+        <div class="kpi-label">Tổng bàn chưa giao</div>
+        <div class="kpi-val"><span class="kpi-num">24</span><span class="kpi-unit">bàn</span></div>
+        <div class="kpi-sub">18 đại lý đạt chuẩn</div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-label">Bàn Ovani 1200*600</div>
+        <div class="kpi-val"><span class="kpi-num" style="color:var(--ovani)">11</span><span class="kpi-unit">bàn</span></div>
+        <div class="kpi-sub">Hạng A • 6 đại lý</div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-label">Bàn Woodi 1200*600</div>
+        <div class="kpi-val"><span class="kpi-num" style="color:var(--woodi)">13</span><span class="kpi-unit">bàn</span></div>
+        <div class="kpi-sub">Hạng B • 12 đại lý</div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-label">Phân bổ theo khu vực</div>
+        <div class="kpi-val"><span class="kpi-num" style="color:var(--tinh)">18</span><span class="kpi-unit">HCM /</span><span class="kpi-num">6</span><span class="kpi-unit">Tỉnh</span></div>
+        <div class="kpi-sub">12 ĐL TP.HCM • 6 ĐL Tỉnh</div>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="chart-grid">
+      <div class="card chart-card">
+        <div class="chart-head">
+          <div>
+            <h2 class="chart-title">Phân bổ theo Nhân viên phụ trách</h2>
+            <p class="chart-sub">Số lượng bàn Ovani &amp; Woodi chưa giao</p>
+          </div>
+          <div class="legend">
+            <span><i class="dot" style="background:var(--ovani)"></i>Ovani</span>
+            <span><i class="dot" style="background:var(--woodi)"></i>Woodi</span>
+          </div>
+        </div>
+        <canvas id="picChart"></canvas>
+      </div>
+      <div class="card chart-card">
+        <div class="chart-head">
+          <div>
+            <h2 class="chart-title">Phân bổ theo Tháng đạt chuẩn</h2>
+            <p class="chart-sub">Tổng hợp theo tháng phát sinh (T08 – T11/2026)</p>
+          </div>
+          <div class="legend">
+            <span><i class="dot" style="background:var(--ovani)"></i>Ovani</span>
+            <span><i class="dot" style="background:var(--woodi)"></i>Woodi</span>
+          </div>
+        </div>
+        <canvas id="monthChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Main Dealer List -->
+    <section class="card">
+      <div class="section-head">
+        <div class="section-top">
+          <div>
+            <h2>Danh sách chi tiết đại lý nhận bàn chưa giao</h2>
+            <p>Lọc theo nhân viên phụ trách, khu vực, loại bàn hoặc tìm kiếm nhanh theo tên đại lý</p>
+          </div>
+          <input id="searchInput" class="search-box no-print" type="text" placeholder="Tìm tên đại lý..." />
+        </div>
+        <div class="toolbar no-print">
+          <div class="tabs" id="picTabs">
+            <button class="tab-btn active" data-pic="ALL">Tất cả (18 ĐL · 24 bàn)</button>
+            <button class="tab-btn" data-pic="KIỆT">KIỆT (9 ĐL · 14 bàn)</button>
+            <button class="tab-btn" data-pic="NGHĨA">NGHĨA (7 ĐL · 8 bàn)</button>
+            <button class="tab-btn" data-pic="ANH HOAN">ANH HOAN (2 ĐL · 2 bàn)</button>
+          </div>
+          <div class="filters">
+            <select id="regionFilter">
+              <option value="ALL">Khu vực: Tất cả</option>
+              <option value="TP.HCM">TP.HCM</option>
+              <option value="Tỉnh">Tỉnh (Miền Nam)</option>
+            </select>
+            <select id="tableFilter">
+              <option value="ALL">Loại bàn: Tất cả</option>
+              <option value="Bàn Ovani 1200*600">Bàn Ovani 1200*600</option>
+              <option value="Bàn Woodi 1200*600">Bàn Woodi 1200*600</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="tc" style="width:46px">STT</th>
+              <th style="width:95px">NV phụ trách</th>
+              <th style="min-width:240px">Tên đại lý</th>
+              <th class="tc" style="width:65px">Hạng</th>
+              <th class="tc" style="width:90px">Khu vực</th>
+              <th style="width:165px">Loại bàn tặng</th>
+              <th class="tc" style="width:85px">SL chưa giao</th>
+              <th style="min-width:175px">Tháng đạt (số ghế)</th>
+              <th style="min-width:190px">Ghi chú</th>
+            </tr>
+          </thead>
+          <tbody id="dealerTbody"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="6" class="tr" id="footerLabel">Tổng cộng (18 đại lý):</td>
+              <td class="tc num" style="font-size:15px" id="footerTotal">24</td>
+              <td colspan="2" class="muted" id="footerBreakdown">Ovani: 11 bàn • Woodi: 13 bàn</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Policy Reference -->
+    <section class="policy-grid">
+      <div class="card policy-card">
+        <h3><span>Căn cứ chính sách — TP.HCM</span><span class="pill pill-hcm">TP.HCM</span></h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Phân hạng</th>
+              <th class="tc">Doanh số</th>
+              <th class="tc">Lũy kế tháng</th>
+              <th class="tr">Quà tặng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1.1 Đại lý hạng A</strong></td>
+              <td class="tc">≥ 30 triệu</td>
+              <td class="tc"><strong>40 ghế</strong></td>
+              <td class="tr">1 bàn Ovani 1200*600</td>
+            </tr>
+            <tr>
+              <td><strong>1.2 Đại lý hạng B</strong></td>
+              <td class="tc">20 – 30 triệu</td>
+              <td class="tc"><strong>20 ghế</strong></td>
+              <td class="tr">1 bàn Woodi 1200*600</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card policy-card">
+        <h3><span>Căn cứ chính sách — Miền Nam (Tỉnh)</span><span class="pill pill-tinh">Tỉnh</span></h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Phân hạng</th>
+              <th class="tc">Doanh số</th>
+              <th class="tc">Lũy kế tháng</th>
+              <th class="tr">Quà tặng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1.1 Đại lý hạng A</strong></td>
+              <td class="tc">≥ 20 triệu</td>
+              <td class="tc"><strong>30 ghế</strong></td>
+              <td class="tr">1 bàn Ovani 1200*600</td>
+            </tr>
+            <tr>
+              <td><strong>1.2 Đại lý hạng B</strong></td>
+              <td class="tc">10 – 20 triệu</td>
+              <td class="tc"><strong>15 ghế</strong></td>
+              <td class="tr">1 bàn Woodi 1200*600</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Lưu ý: Văn bản chính sách bản in gốc ghi "Bàn Woddi 1200*600" (lỗi chính tả), báo cáo đã chuẩn hóa tên sản phẩm thành "Bàn Woodi 1200*600".
+    </footer>
+  </div>
+
+  <script>
+    const DEALERS = [
+      { pic: "KIỆT", dealer: "CÔNG TY TNHH YCHI", group: "A", region: "TP.HCM", table: "Bàn Ovani 1200*600", qty: 3, months: "T08 (46), T09 (113), T10 (98)", note: "" },
+      { pic: "KIỆT", dealer: "CÔNG TY TNHH THƯƠNG MẠI BẠCH KHỞI", group: "A", region: "TP.HCM", table: "Bàn Ovani 1200*600", qty: 3, months: "T08 (157), T09 (105), T10 (80)", note: "" },
+      { pic: "KIỆT", dealer: "CÔNG TY TNHH US FURNITURE", group: "B", region: "TP.HCM", table: "Bàn Woodi 1200*600", qty: 2, months: "T08 (31), T09 (48)", note: "" },
+      { pic: "KIỆT", dealer: "CÔNG TY TNHH ĐẠI ĐĂNG CƯỜNG PHÁT", group: "B", region: "TP.HCM", table: "Bàn Woodi 1200*600", qty: 1, months: "T08 (53)", note: "T11 (16 ghế < 20) không đạt mốc TP.HCM" },
+      { pic: "KIỆT", dealer: "CÔNG TY TNHH THƯƠNG MẠI VÀ DỊCH VỤ VĂN PHÒNG TRẦN GIA", group: "B", region: "TP.HCM", table: "Bàn Woodi 1200*600", qty: 1, months: "T08 (21)", note: "" },
+      { pic: "KIỆT", dealer: "CÔNG TY TNHH NADUCO", group: "B", region: "TP.HCM", table: "Bàn Woodi 1200*600", qty: 1, months: "T08 (56)", note: "" },
+      { pic: "KIỆT", dealer: "CÔNG TY TNHH SẢN XUẤT - THƯƠNG MẠI - TRANG TRÍ NỘI THẤT ĐÔNG GIA", group: "B", region: "TP.HCM", table: "Bàn Woodi 1200*600", qty: 1, months: "T09 (21)", note: "" },
+      { pic: "KIỆT", dealer: "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ V&A", group: "B", region: "TP.HCM", table: "Bàn Woodi 1200*600", qty: 1, months: "T11 (37)", note: "" },
+      { pic: "KIỆT", dealer: "CÔNG TY TNHH NỘI THẤT TIẾN THẮNG", group: "B", region: "Tỉnh", table: "Bàn Woodi 1200*600", qty: 1, months: "T08 (15)", note: "Phân loại TỈNH theo sheet NHÓM A + B (mốc ≥ 15 ghế)" },
+
+      { pic: "NGHĨA", dealer: "CÔNG TY TNHH DỊCH VỤ - THƯƠNG MẠI VIẾT VINH", group: "A", region: "TP.HCM", table: "Bàn Ovani 1200*600", qty: 1, months: "T09 (54)", note: "T08 (31 ghế < 40) không đạt mốc TP.HCM" },
+      { pic: "NGHĨA", dealer: "CÔNG TY CỔ PHẦN NỘI THẤT HÒA PHÁT SÀI GÒN", group: "A", region: "TP.HCM", table: "Bàn Ovani 1200*600", qty: 2, months: "T08 (65), T10 (64)", note: "" },
+      { pic: "NGHĨA", dealer: "CÔNG TY TNHH NỘI THẤT HÙNG ĐỨC", group: "B", region: "TP.HCM", table: "Bàn Woodi 1200*600", qty: 1, months: "T11 (21)", note: "" },
+      { pic: "NGHĨA", dealer: "CÔNG TY TNHH SX TM NT NGUYỄN MINH", group: "B", region: "TP.HCM", table: "Bàn Woodi 1200*600", qty: 1, months: "T09 (24)", note: "" },
+      { pic: "NGHĨA", dealer: "CÔNG TY TNHH NỘI THẤT ERGON", group: "B", region: "Tỉnh", table: "Bàn Woodi 1200*600", qty: 1, months: "T11 (374)", note: "Đơn SO 265215 (374 ghế T11) YC giao 12/12/2026 — kiểm tra hoàn tất giao hàng/TT" },
+      { pic: "NGHĨA", dealer: "CÔNG TY TNHH MỘT BẢY CHÍN VIỆT NAM", group: "B", region: "Tỉnh", table: "Bàn Woodi 1200*600", qty: 1, months: "T10 (67)", note: "" },
+      { pic: "NGHĨA", dealer: "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ NỘI THẤT BÌNH DƯƠNG", group: "B", region: "Tỉnh", table: "Bàn Woodi 1200*600", qty: 1, months: "T10 (18)", note: "" },
+
+      { pic: "ANH HOAN", dealer: "HỘ KINH DOANH TRỌNG TÍN", group: "A", region: "Tỉnh", table: "Bàn Ovani 1200*600", qty: 1, months: "T09 (35)", note: "" },
+      { pic: "ANH HOAN", dealer: "HỘ KINH DOANH PHẠM THỊ THU TRÚC", group: "A", region: "Tỉnh", table: "Bàn Ovani 1200*600", qty: 1, months: "T09 (31)", note: "Gồm cả đơn tên cũ Phan Ngọc Lâm (Phương Thủy) T9" }
+    ];
+
+    let activePic = "ALL";
+
+    function renderTable() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const reg = document.getElementById("regionFilter").value;
+      const tbl = document.getElementById("tableFilter").value;
+
+      const filtered = DEALERS.filter(d => {
+        if (activePic !== "ALL" && d.pic !== activePic) return false;
+        if (reg !== "ALL" && d.region !== reg) return false;
+        if (tbl !== "ALL" && d.table !== tbl) return false;
+        if (q && !d.dealer.toLowerCase().includes(q) && !d.months.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById("dealerTbody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="tc muted" style="padding:28px">Không có đại lý phù hợp với bộ lọc hiện tại.</td></tr>';
+      } else {
+        tbody.innerHTML = filtered.map((d, idx) => {
+          const isOvani = d.table.includes("Ovani");
+          return `
+            <tr>
+              <td class="tc muted num">${idx + 1}</td>
+              <td><strong>${d.pic}</strong></td>
+              <td><strong>${d.dealer}</strong></td>
+              <td class="tc"><span class="pill ${d.group === 'A' ? 'pill-a' : 'pill-b'}">${d.group}</span></td>
+              <td class="tc"><span class="pill ${d.region === 'TP.HCM' ? 'pill-hcm' : 'pill-tinh'}">${d.region}</span></td>
+              <td style="white-space:nowrap"><span class="tbl-dot" style="background:${isOvani ? 'var(--ovani)' : 'var(--woodi)'}"></span>${d.table}</td>
+              <td class="tc num" style="font-weight:800;font-size:14px">${d.qty}</td>
+              <td class="num">${d.months}</td>
+              <td class="muted">${d.note || "—"}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const tot = filtered.reduce((s, d) => s + d.qty, 0);
+      const ov = filtered.filter(d => d.table.includes("Ovani")).reduce((s, d) => s + d.qty, 0);
+      const wo = filtered.filter(d => d.table.includes("Woodi")).reduce((s, d) => s + d.qty, 0);
+      document.getElementById("footerLabel").textContent = `Tổng cộng (${filtered.length} đại lý):`;
+      document.getElementById("footerTotal").textContent = tot;
+      document.getElementById("footerBreakdown").textContent = `Ovani: ${ov} bàn • Woodi: ${wo} bàn`;
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activePic = btn.dataset.pic;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderTable();
+      });
+    });
+    document.getElementById("searchInput").addEventListener("input", renderTable);
+    document.getElementById("regionFilter").addEventListener("change", renderTable);
+    document.getElementById("tableFilter").addEventListener("change", renderTable);
+
+    function drawStackedBarChart(canvasId, labels, s1, s2) {
+      const canvas = document.getElementById(canvasId);
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width, H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 34, padR = 16, padT = 26, padB = 32;
+      const chartW = W - padL - padR;
+      const chartH = H - padT - padB;
+      const totals = labels.map((_, i) => s1[i] + s2[i]);
+      const maxVal = Math.max(...totals, 4);
+      const step = maxVal <= 8 ? 2 : (maxVal <= 15 ? 3 : 5);
+      const yMax = Math.ceil(maxVal / step) * step;
+
+      ctx.font = "12px 'Segoe UI', Arial, sans-serif";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (let v = 0; v <= yMax; v += step) {
+        const y = padT + chartH - (v / yMax) * chartH;
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#64748b";
+        ctx.fillText(String(v), padL - 8, y);
+      }
+
+      const slotW = chartW / labels.length;
+      const barW = Math.min(54, slotW * 0.5);
+
+      labels.forEach((lbl, i) => {
+        const x = padL + i * slotW + (slotW - barW) / 2;
+        const v1 = s1[i], v2 = s2[i];
+        const h1 = (v1 / yMax) * chartH;
+        const h2 = (v2 / yMax) * chartH;
+        const y1 = padT + chartH - h1;
+        const y2 = y1 - h2;
+
+        if (v1 > 0) {
+          ctx.fillStyle = "#2563eb";
+          ctx.fillRect(x, y1, barW, h1);
+        }
+        if (v2 > 0) {
+          ctx.fillStyle = "#0d9488";
+          ctx.fillRect(x, y2, barW, h2);
+        }
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "600 12px 'Segoe UI', Arial, sans-serif";
+        if (h1 >= 18) {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(String(v1), x + barW / 2, y1 + h1 / 2);
+        }
+        if (h2 >= 18) {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(String(v2), x + barW / 2, y2 + h2 / 2);
+        }
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "700 12px 'Segoe UI', Arial, sans-serif";
+        ctx.fillText((v1 + v2) + " bàn", x + barW / 2, Math.min(y1, y2) - 11);
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "600 12px 'Segoe UI', Arial, sans-serif";
+        ctx.fillText(lbl, x + barW / 2, H - 12);
+      });
+    }
+
+    function drawAll() {
+      drawStackedBarChart("picChart", ["KIỆT", "NGHĨA", "ANH HOAN"], [6, 3, 2], [8, 5, 0]);
+      drawStackedBarChart("monthChart", ["Tháng 08", "Tháng 09", "Tháng 10", "Tháng 11"], [3, 5, 3, 0], [5, 3, 2, 3]);
+    }
+
+    renderTable();
+    drawAll();
+    window.addEventListener("resize", drawAll);
+  </script>
+</body>
+</html>
